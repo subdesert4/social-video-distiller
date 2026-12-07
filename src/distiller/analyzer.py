@@ -88,7 +88,7 @@ def analyze(
     settings: Settings,
 ) -> AnalysisResult:
     user_prompt = _build_user_prompt(metadata, transcription)
-    payload = {
+    payload: dict[str, object] = {
         "model": settings.ollama_model,
         "system": SYSTEM_PROMPT,
         "prompt": user_prompt,
@@ -98,8 +98,14 @@ def analyze(
         },
     }
 
+    think_setting = settings.ollama_think
+    if think_setting is None and "gemma4" in settings.ollama_model.lower():
+        think_setting = False
+    if think_setting is not None:
+        payload["think"] = think_setting
+
     try:
-        with httpx.Client(timeout=180.0) as client:
+        with httpx.Client(timeout=settings.ollama_timeout) as client:
             resp = client.post(
                 f"{settings.ollama_base_url}/api/generate",
                 json=payload,

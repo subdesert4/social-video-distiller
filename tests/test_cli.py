@@ -45,10 +45,12 @@ def test_cli_single_url(tmp_path: Path, mocker) -> None:
     mocker.patch("distiller.cli.check_ollama", return_value=True)
     mocker.patch("distiller.cli.download_audio", side_effect=_mock_dl)
     mocker.patch("distiller.cli.transcribe", side_effect=_mock_tr)
+    mock_unload = mocker.patch("distiller.cli.unload_model")
     mocker.patch("distiller.cli.analyze", side_effect=_mock_an)
 
     result = runner.invoke(app, ["https://youtube.com/shorts/abc", "-o", str(tmp_path)])
     assert result.exit_code == 0
+    mock_unload.assert_called_once()
     generated_files = list(tmp_path.glob("*.md"))
     assert len(generated_files) == 1
 

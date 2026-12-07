@@ -14,6 +14,8 @@ class Settings(BaseSettings):
 
     ollama_base_url: str = Field(default="http://localhost:11434")
     ollama_model: str = Field(default="gemma3:12b")
+    ollama_timeout: float = Field(default=300.0)
+    ollama_think: bool | None = Field(default=None)
     whisper_model: str = Field(default="large-v3")
     whisper_device: str = Field(default="cuda")
     whisper_compute_type: str = Field(default="float16")

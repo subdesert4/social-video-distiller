@@ -9,7 +9,7 @@ from rich.logging import RichHandler
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from distiller.config import get_settings
 from distiller.downloader import download_audio, normalize_local_path, is_local_media_file
-from distiller.transcriber import transcribe, check_ffmpeg
+from distiller.transcriber import transcribe, check_ffmpeg, unload_model
 from distiller.analyzer import analyze, check_ollama
 from distiller.storage import save_output
 from distiller.schemas import DistillerOutput, AnalysisResult
@@ -104,6 +104,7 @@ def _process_single_source(source: str, settings, skip_analysis: bool = False) -
         )
         console.print("[yellow]⚠[/yellow] Análisis LLM omitido")
     else:
+        unload_model()
         with Progress(
             SpinnerColumn(),
             TextColumn("[progress.description]{task.description}"),

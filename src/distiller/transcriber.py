@@ -1,6 +1,7 @@
 """Wrapper de faster-whisper con CUDA y detección automática de idioma."""
 from __future__ import annotations
 import ctypes
+import gc
 import glob
 import logging
 import os
@@ -57,6 +58,21 @@ def _get_model(settings: Settings):
             compute_type=settings.whisper_compute_type,
         )
     return _model_cache[cache_key]
+
+
+def unload_model() -> None:
+    """Libera los modelos de Whisper en caché para desocupar VRAM antes de usar Ollama."""
+    if not _model_cache:
+        return
+    _model_cache.clear()
+    gc.collect()
+    try:
+        import torch  # type: ignore[import-not-found]
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except ImportError:
+        pass
+    logger.debug("Modelo Whisper descargado de memoria para liberar VRAM.")
 
 
 def transcribe(audio_path: Path, settings: Settings) -> TranscriptionResult:
